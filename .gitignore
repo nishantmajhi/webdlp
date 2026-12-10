@@ -1,0 +1,13 @@
+# Deno
+.deno/
+
+# App runtime data
+database/*
+downloads/*
+!downloads/temp/
+downloads/temp/*
+!downloads/temp/.gitkeep
+cookie.txt
+
+# Env
+.env.local

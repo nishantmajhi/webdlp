@@ -1,0 +1,464 @@
+/* =============================================================
+   offcanvas.css - the Downloads panel
+   [name ........ ⋮] rows, Preferences pinned to the bottom.
+   ============================================================= */
+
+.offcanvas {
+  position: fixed;
+  top: 0;
+  left: -360px;
+  width: 360px;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #fff;
+  transition:
+    left 0.3s ease,
+    box-shadow 0.3s ease;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  font-family: sans-serif;
+}
+
+.offcanvas.active {
+  left: 0;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Header ────────────────────────────────────────────── */
+.offcanvas-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.1rem 1rem 1.1rem 1.25rem;
+  border-bottom: 1px solid #e9ecef;
+  background-color: #f8f9fa;
+}
+
+.offcanvas-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #222;
+}
+
+.library-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 1.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background-color: #000;
+  color: #fff;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Matches .ck-close in cookie.css */
+#closeBtn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  font-size: 1.15rem;
+  cursor: pointer;
+  color: #777;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+#closeBtn i {
+  transition: transform 0.2s ease;
+}
+
+#closeBtn:hover {
+  background-color: rgba(0, 0, 0, 0.07);
+  color: #000;
+}
+
+#closeBtn:hover i {
+  transform: rotate(90deg);
+}
+
+#closeBtn:active {
+  transform: scale(0.92);
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+#closeBtn:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+/* ── File list ─────────────────────────────────────────── */
+.library-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+}
+
+/* An empty list would share the height with the empty-state message and push
+   it into the lower half; take it out so the message centres in the panel. */
+.library-list:empty {
+  display: none;
+}
+
+.lib-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.25rem 0 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.86rem;
+  color: #222;
+  transition: background-color 0.15s;
+}
+
+.lib-item:hover,
+.lib-item--open {
+  background-color: #f3f4f6;
+}
+
+/* Middle ellipsis: the head shrinks and takes the "…", the tail (end of the
+   name + extension) never shrinks. white-space: pre keeps a space that falls
+   on the split from being dropped. */
+.lib-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  cursor: default;
+}
+
+.lib-name-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.lib-name-tail {
+  flex-shrink: 0;
+  white-space: pre;
+}
+
+.lib-more {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #888;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.lib-more:hover,
+.lib-more:focus-visible,
+.lib-item--open .lib-more {
+  background-color: #e5e7eb;
+  color: #000;
+}
+
+.lib-more:focus-visible {
+  outline: 2px solid red;
+  outline-offset: -2px;
+}
+
+/* Converting: the name and status, with a progress bar along the row's bottom
+   edge in place of the ⋮ button. */
+.lib-item--busy {
+  position: relative;
+  overflow: hidden;
+  padding-right: 0.75rem;
+  background-color: #f8f8f8;
+}
+
+.lib-item--busy .lib-name {
+  color: #888;
+}
+
+.lib-status {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: #888;
+}
+
+.lib-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: #e5e5e5;
+  overflow: hidden;
+}
+
+.lib-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(to right, #ff0000, #ff0044, #ff00aa);
+  transition: width 0.4s ease;
+}
+
+/* Nothing to measure yet (or an image/subtitle file): a sliding segment.
+   logIndeterminate is defined in style.css with the activity panel's bar. */
+.lib-progress--indeterminate .lib-progress-fill {
+  width: 35%;
+  animation: logIndeterminate 1.2s ease-in-out infinite;
+}
+
+.library-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #999;
+  font-size: 0.85rem;
+}
+
+.library-empty[hidden] {
+  display: none;
+}
+
+.library-empty i {
+  font-size: 2rem;
+  color: #ccc;
+}
+
+/* ── Footer: [⚙ Preferences] ───────────────────────────── */
+.offcanvas-footer {
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.pref-launch {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #222;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.pref-launch i {
+  font-size: 1.25rem;
+  transition: transform 0.4s ease;
+}
+
+.pref-launch:hover,
+.pref-launch:focus-visible {
+  background-color: #f3f4f6;
+  color: red;
+}
+
+.pref-launch:hover i {
+  transform: rotate(60deg);
+}
+
+/* ── Row menu (positioned against the ⋮ button) ────────── */
+.lib-menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 190px;
+  padding: 0.35rem;
+  background: #fff;
+  border: 1px solid #d4d4d4;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  font-family: sans-serif;
+  animation: libMenuIn 0.12s ease-out;
+  box-sizing: border-box;
+}
+
+.lib-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.6rem;
+  border: none;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: #222;
+  font-family: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lib-menu-item i {
+  font-size: 1.05rem;
+  color: #666;
+}
+
+.lib-menu-item:hover,
+.lib-menu-item:focus-visible,
+.lib-menu-item--open {
+  background-color: #f3f4f6;
+}
+
+.lib-menu-item:disabled {
+  color: #aaa;
+  cursor: default;
+  background: transparent;
+}
+
+.lib-menu-item:disabled i {
+  color: #ccc;
+}
+
+/* "›" pushed to the right edge of the Export row */
+.lib-menu-item .lib-menu-chevron {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: #999;
+}
+
+.lib-menu-item--danger,
+.lib-menu-item--danger i {
+  color: #c0392b;
+}
+
+.lib-menu-item--danger:hover,
+.lib-menu-item--danger:focus-visible {
+  background-color: #fff1f0;
+}
+
+.lib-menu-item--armed,
+.lib-menu-item--armed:hover {
+  background-color: #c0392b;
+  color: #fff;
+}
+
+.lib-menu-item--armed i {
+  color: #fff;
+}
+
+.lib-menu-sep {
+  height: 1px;
+  margin: 0.3rem 0.25rem;
+  background-color: #eee;
+}
+
+/* ── Export formats submenu ────────────────────────────── */
+.lib-submenu {
+  min-width: 120px;
+  z-index: 1101;
+  animation-name: libSubmenuIn;
+}
+
+.lib-format-item {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* ── Dim overlay behind the panel ──────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: none;
+  z-index: 1000;
+}
+
+.overlay.active {
+  display: block;
+}
+
+@keyframes libSubmenuIn {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes libMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (orientation: portrait) {
+  body {
+    margin: 2rem;
+  }
+
+  form {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  form > *:first-child {
+    padding: 0.75rem;
+    width: 100%;
+  }
+
+  .chips {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    margin: 1.25rem 1rem;
+  }
+
+  .offcanvas {
+    width: min(360px, 88vw);
+    left: max(-360px, -88vw);
+  }
+
+  .chips {
+    gap: 0.4rem;
+  }
+
+  .chip {
+    font-size: 0.6rem;
+    padding: 0.2rem 0.5rem;
+  }
+}

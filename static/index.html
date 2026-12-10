@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <title>web-dlp</title>
+    <meta
+      name="description"
+      content="A local browser front end for yt-dlp: paste a link, pick video or audio and quality, follow progress, then save, convert or delete what you downloaded."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/offcanvas.css" />
+    <link rel="stylesheet" href="/css/cookie.css" />
+    <link rel="stylesheet" href="/css/preferences.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.1.0/dist/tabler-icons.min.css"
+    />
+
+    <script src="/js/script.js"></script>
+    <script src="/js/library.js"></script>
+    <script src="/js/cookie.js"></script>
+  </head>
+  <body>
+    <header>
+      <button
+        type="button"
+        title="Downloads"
+        aria-controls="offcanvas"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <h1>GUI for <span>yt-dlp</span></h1>
+    </header>
+
+    <main>
+      <form>
+        <input
+          type="text"
+          name="URL"
+          placeholder="Enter/Paste YouTube URL"
+          autofocus
+        />
+        <input type="submit" value="Start Download" />
+      </form>
+
+      <!-- Active settings summary - each chip opens the matching preferences tab -->
+      <div id="chips" class="chips" aria-label="Active settings">
+        <button type="button" class="chip chip--accent" data-chip="mode" data-pref-tab="general">
+          <i class="ti ti-video" aria-hidden="true"></i>
+          <span data-chip-text>Video, best quality</span>
+        </button>
+        <button type="button" class="chip" data-chip="subs" data-pref-tab="subtitles">
+          <i class="ti ti-badge-cc" aria-hidden="true"></i>
+          <span data-chip-text>Subtitles on</span>
+        </button>
+        <button type="button" class="chip" data-chip="cookies" data-open-cookies>
+          <i class="ti ti-cookie" aria-hidden="true"></i>
+          <span data-chip-text>No cookies</span>
+        </button>
+      </div>
+
+      <!-- Activity: thumbnail of what is downloading, progress along the top edge -->
+      <output id="log" class="log">
+        <div class="log-progress-track" aria-hidden="true">
+          <div class="log-progress-fill"></div>
+        </div>
+        <div class="log-empty">
+          <i class="ti ti-photo-video" aria-hidden="true"></i>
+          <span>No activity yet</span>
+        </div>
+      </output>
+    </main>
+
+    <!-- Offcanvas: downloaded files, with Preferences pinned to the bottom -->
+    <aside id="offcanvas" class="offcanvas" aria-label="Downloads">
+      <header class="offcanvas-header">
+        <h2>Downloads</h2>
+        <span id="library-count" class="library-count" hidden></span>
+        <button id="closeBtn" type="button" aria-label="Close downloads panel">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <ul id="library-list" class="library-list" aria-live="polite"></ul>
+
+      <div id="library-empty" class="library-empty" hidden>
+        <i class="ti ti-download-off" aria-hidden="true"></i>
+        <span>Nothing downloaded yet</span>
+      </div>
+
+      <footer class="offcanvas-footer">
+        <button type="button" id="open-preferences" class="pref-launch">
+          <i class="ti ti-settings" aria-hidden="true"></i>
+          <span>Preferences</span>
+        </button>
+      </footer>
+    </aside>
+
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Preferences dialog -->
+    <div id="pref-overlay" class="ck-overlay pref-overlay" aria-hidden="true"></div>
+    <div
+      id="pref-modal"
+      class="ck-modal pref-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pref-title"
+      hidden
+    >
+      <div class="ck-modal-inner pref-inner">
+        <div class="ck-modal-header">
+          <i class="ti ti-settings ck-modal-icon" aria-hidden="true"></i>
+          <h2 id="pref-title">Preferences</h2>
+          <button type="button" id="pref-close" class="ck-close" aria-label="Close">
+            <i class="ti ti-x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="pref-layout">
+          <nav class="pref-nav" role="tablist" aria-orientation="vertical" aria-label="Preference categories">
+            <button type="button" role="tab" class="pref-tab" data-tab="general" aria-selected="true">
+              <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i><span>General</span>
+            </button>
+            <button type="button" role="tab" class="pref-tab" data-tab="subtitles" aria-selected="false">
+              <i class="ti ti-badge-cc" aria-hidden="true"></i><span>Subtitles &amp; metadata</span>
+            </button>
+            <button type="button" role="tab" class="pref-tab" data-tab="sponsorblock" aria-selected="false">
+              <i class="ti ti-cut" aria-hidden="true"></i><span>SponsorBlock</span>
+            </button>
+            <button type="button" role="tab" class="pref-tab" data-tab="network" aria-selected="false">
+              <i class="ti ti-world" aria-hidden="true"></i><span>Network</span>
+            </button>
+            <button type="button" role="tab" class="pref-tab" data-tab="files" aria-selected="false">
+              <i class="ti ti-folder" aria-hidden="true"></i><span>Files</span>
+            </button>
+            <button type="button" role="tab" class="pref-tab" data-tab="account" aria-selected="false">
+              <i class="ti ti-cookie" aria-hidden="true"></i><span>Account</span>
+            </button>
+            <button type="button" role="tab" class="pref-tab" data-tab="advanced" aria-selected="false">
+              <i class="ti ti-tool" aria-hidden="true"></i><span>Advanced</span>
+            </button>
+          </nav>
+
+          <div class="pref-panels">
+            <!-- General -->
+            <section class="pref-panel" role="tabpanel" data-panel="general">
+              <div class="pref-group">
+                <h3 class="pref-group-title">Download mode</h3>
+                <div class="mode-toggle" role="radiogroup" aria-label="Download mode">
+                  <button type="button" class="mode-btn active" id="mode-video" data-mode="video" aria-pressed="true">
+                    <i class="ti ti-video" aria-hidden="true"></i>
+                    <span class="mode-btn-text">
+                      <strong>Video</strong>
+                      <small>Picture and sound</small>
+                    </span>
+                  </button>
+                  <button type="button" class="mode-btn" id="mode-audio" data-mode="audio" aria-pressed="false">
+                    <i class="ti ti-music" aria-hidden="true"></i>
+                    <span class="mode-btn-text">
+                      <strong>Audio only</strong>
+                      <small>Extract the soundtrack</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pref-group" id="video-format-section">
+                <h3 class="pref-group-title">Video quality</h3>
+                <div class="pref-card">
+                  <div class="pref-row">
+                    <label class="pref-text" for="format-select">
+                      <span class="pref-title">Resolution</span>
+                      <span class="pref-desc">Highest quality to fetch. Lower resolutions download faster.</span>
+                    </label>
+                    <select id="format-select" class="pref-select" data-arg="--format" data-pref>
+                      <!-- Must match --format in src/options.ts -->
+                      <option value="bv*+ba/b" selected>Best available</option>
+                      <option value="bv*[height<=1080]+ba/b[height<=1080]">1080p</option>
+                      <option value="bv*[height<=720]+ba/b[height<=720]">720p</option>
+                      <option value="bv*[height<=480]+ba/b[height<=480]">480p</option>
+                    </select>
+                  </div>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Merge to MP4</span>
+                      <span class="pref-desc">Combine video and audio into one MP4 that plays everywhere.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="format-bestvideo" data-arg="--merge-output-format" data-value="mp4" checked />
+                  </label>
+                </div>
+              </div>
+
+              <div class="pref-group" id="audio-format-section" hidden>
+                <h3 class="pref-group-title">Audio format</h3>
+                <div class="pref-card">
+                  <div class="pref-row">
+                    <label class="pref-text" for="audio-format-select">
+                      <span class="pref-title">Convert to</span>
+                      <span class="pref-desc">"Best" keeps the original audio stream without re-encoding.</span>
+                    </label>
+                    <select id="audio-format-select" class="pref-select" data-arg="--audio-format" data-pref>
+                      <option value="mp3" selected>MP3</option>
+                      <option value="m4a">M4A</option>
+                      <option value="flac">FLAC</option>
+                      <option value="best">Best (no re-encode)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pref-group">
+                <h3 class="pref-group-title">Playlists</h3>
+                <p class="pref-group-desc">What to do when a link points into a playlist.</p>
+                <div class="pref-card">
+                  <label class="pref-row pref-row--radio">
+                    <input type="radio" name="playlist-mode" data-arg="--no-playlist" checked />
+                    <span class="pref-text">
+                      <span class="pref-title">Just this video</span>
+                      <span class="pref-desc">Ignore the playlist the video belongs to.</span>
+                    </span>
+                  </label>
+                  <label class="pref-row pref-row--radio">
+                    <input type="radio" name="playlist-mode" data-arg="--yes-playlist" />
+                    <span class="pref-text">
+                      <span class="pref-title">The whole playlist</span>
+                      <span class="pref-desc">Download every item. Unavailable items are skipped and listed at the end.</span>
+                    </span>
+                  </label>
+                  <label class="pref-row pref-row--radio">
+                    <input type="radio" name="playlist-mode" data-arg="--playlist-items" data-value="1" />
+                    <span class="pref-text">
+                      <span class="pref-title">Only the first item</span>
+                      <span class="pref-desc">Useful for previewing a playlist link.</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Subtitles & metadata -->
+            <section class="pref-panel" role="tabpanel" data-panel="subtitles" hidden>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Subtitles</h3>
+                <div class="pref-card">
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Download subtitles</span>
+                      <span class="pref-desc">Fetch the uploader's subtitle tracks when there are any.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="write-subs" data-arg="--write-subs" data-chip="subs" data-chip-on="Subtitles on" data-chip-off="Subtitles off" checked />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Embed subtitles in video</span>
+                      <span class="pref-desc">Store them inside the file instead of alongside it.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="embed-subs" data-arg="--embed-subs" checked />
+                  </label>
+                </div>
+              </div>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Metadata</h3>
+                <div class="pref-card">
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Embed thumbnail</span>
+                      <span class="pref-desc">Use the video thumbnail as cover art.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="embed-thumbnail" data-arg="--embed-thumbnail" checked />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Embed metadata</span>
+                      <span class="pref-desc">Title, uploader, date and description.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="embed-metadata" data-arg="--embed-metadata" checked />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Embed chapter markers</span>
+                      <span class="pref-desc">Lets players jump between chapters.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="embed-chapters" data-arg="--embed-chapters" checked />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- SponsorBlock -->
+            <section class="pref-panel" role="tabpanel" data-panel="sponsorblock" hidden>
+              <div class="pref-group">
+                <h3 class="pref-group-title">SponsorBlock</h3>
+                <p class="pref-group-desc">Uses community-submitted segment data. Works on YouTube only.</p>
+                <div class="pref-card">
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Remove sponsor segments</span>
+                      <span class="pref-desc">Cut paid promotions out of the downloaded file.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="sponsorblock-remove" data-arg="--sponsorblock-remove" data-value="sponsor" />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Mark segments as chapters</span>
+                      <span class="pref-desc">Keep everything, but label intros, outros and sponsors as chapters.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="sponsorblock-mark" data-arg="--sponsorblock-mark" data-value="all" />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Network -->
+            <section class="pref-panel" role="tabpanel" data-panel="network" hidden>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Transfer</h3>
+                <div class="pref-card">
+                  <div class="pref-row">
+                    <label class="pref-text" for="limit-rate-toggle">
+                      <span class="pref-title">Limit download rate</span>
+                      <span class="pref-desc">Maximum speed, e.g. 500K or 2M (bytes per second).</span>
+                    </label>
+                    <input type="text" id="limit-rate-value" class="paired-input" placeholder="1M" value="1M" aria-label="Rate limit" data-pref disabled />
+                    <input type="checkbox" class="pref-switch" id="limit-rate-toggle" name="limit-rate" data-arg="--limit-rate" data-paired />
+                  </div>
+                  <div class="pref-row">
+                    <label class="pref-text" for="retries-toggle">
+                      <span class="pref-title">Retries</span>
+                      <span class="pref-desc">How many times to retry a failed request.</span>
+                    </label>
+                    <input type="text" id="retries-value" class="paired-input" value="10" aria-label="Retry count" data-pref />
+                    <input type="checkbox" class="pref-switch" id="retries-toggle" name="retries" data-arg="--retries" data-paired checked />
+                  </div>
+                  <div class="pref-row">
+                    <label class="pref-text" for="concurrent-fragments-toggle">
+                      <span class="pref-title">Concurrent fragments</span>
+                      <span class="pref-desc">Download several pieces at once. Faster on good connections.</span>
+                    </label>
+                    <input type="text" id="concurrent-fragments-value" class="paired-input" placeholder="5" value="5" aria-label="Fragment count" data-pref disabled />
+                    <input type="checkbox" class="pref-switch" id="concurrent-fragments-toggle" name="concurrent-fragments" data-arg="--concurrent-fragments" data-paired />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Files -->
+            <section class="pref-panel" role="tabpanel" data-panel="files" hidden>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Interrupted downloads</h3>
+                <div class="pref-card">
+                  <label class="pref-row pref-row--radio">
+                    <input type="radio" name="overwrite-mode" data-arg="--continue" checked />
+                    <span class="pref-text">
+                      <span class="pref-title">Resume</span>
+                      <span class="pref-desc">Pick up partially downloaded files where they stopped.</span>
+                    </span>
+                  </label>
+                  <label class="pref-row pref-row--radio">
+                    <input type="radio" name="overwrite-mode" data-arg="--no-continue" />
+                    <span class="pref-text">
+                      <span class="pref-title">Start over</span>
+                      <span class="pref-desc">Discard partial files and download from the beginning.</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Existing files</h3>
+                <div class="pref-card">
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Never overwrite</span>
+                      <span class="pref-desc">Skip a download if a file with the same name exists.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="no-overwrites" data-arg="--no-overwrites" />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Account -->
+            <section class="pref-panel" role="tabpanel" data-panel="account" hidden>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Cookies</h3>
+                <p class="pref-group-desc">
+                  Age-restricted and members-only videos need you to be signed in.
+                  Cookies are stored on this machine only. Treat them like a password.
+                </p>
+                <div class="pref-card">
+                  <div class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title" id="pref-cookie-status">No cookies saved</span>
+                      <span class="pref-desc">Paste an exported <code>cookies.txt</code> to sign in.</span>
+                    </span>
+                    <div class="pref-actions">
+                      <button type="button" id="cookie-remove-btn" class="pref-btn pref-btn--danger" hidden>
+                        <i class="ti ti-trash" aria-hidden="true"></i>
+                        Remove
+                      </button>
+                      <button type="button" id="cookie-setup-btn" class="pref-btn">
+                        <i class="ti ti-cookie" aria-hidden="true"></i>
+                        <span>Set up cookies</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Advanced -->
+            <section class="pref-panel" role="tabpanel" data-panel="advanced" hidden>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Restrictions</h3>
+                <div class="pref-card">
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Bypass geographic restriction</span>
+                      <span class="pref-desc">Fake the request's origin where the site allows it.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="geo-bypass" data-arg="--geo-bypass" checked />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Age limit (21)</span>
+                      <span class="pref-desc">Skip videos rated above this age.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="age-limit" data-arg="--age-limit" data-value="21" />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Prefer free formats</span>
+                      <span class="pref-desc">Choose open codecs such as VP9 and Opus at equal quality.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="prefer-free-formats" data-arg="--prefer-free-formats" />
+                  </label>
+                </div>
+              </div>
+              <div class="pref-group">
+                <h3 class="pref-group-title">Output</h3>
+                <div class="pref-card">
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Verbose output</span>
+                      <span class="pref-desc">Log everything yt-dlp does to the browser console.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="verbose" data-arg="--verbose" />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Quiet mode</span>
+                      <span class="pref-desc">Print less. Progress may stop updating.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="quiet" data-arg="--quiet" />
+                  </label>
+                  <label class="pref-row">
+                    <span class="pref-text">
+                      <span class="pref-title">Ignore warnings</span>
+                      <span class="pref-desc">Hide non-fatal warnings.</span>
+                    </span>
+                    <input type="checkbox" class="pref-switch" name="no-warnings" data-arg="--no-warnings" />
+                  </label>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="ck-modal-footer pref-footer">
+          <span class="pref-footer-note">
+            <i class="ti ti-device-floppy" aria-hidden="true"></i>
+            Saved automatically in this browser
+          </span>
+          <button type="button" id="pref-reset" class="ck-btn ck-btn-ghost">Reset to defaults</button>
+          <button type="button" id="pref-done" class="ck-btn ck-btn-primary">
+            <i class="ti ti-check" aria-hidden="true"></i> Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

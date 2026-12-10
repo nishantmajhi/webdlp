@@ -1,0 +1,530 @@
+/* =============================================================
+   preferences.css - the Preferences dialog
+   Built on the cookie dialog (.ck-modal / .ck-modal-inner), wider,
+   with a category list on the left and settings cards on the right.
+   ============================================================= */
+
+/* Sit below the cookie dialog, which can open on top of this one. */
+.pref-overlay {
+  z-index: 8000;
+}
+
+.pref-modal {
+  z-index: 8001;
+}
+
+.pref-modal[hidden] {
+  display: none;
+}
+
+.pref-inner {
+  max-width: 960px;
+  height: min(680px, 90vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Two-column body ───────────────────────────────────── */
+.pref-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 230px 1fr;
+}
+
+.pref-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--ck-border);
+  background: #fafafa;
+  overflow-y: auto;
+}
+
+.pref-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--ck-radius-sm);
+  background: transparent;
+  color: var(--ck-text-muted);
+  font-family: var(--ck-font);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.pref-tab i {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.pref-tab:hover {
+  background: #efefef;
+  color: #000;
+}
+
+.pref-tab:focus-visible {
+  outline: 2px solid red;
+  outline-offset: -2px;
+}
+
+.pref-tab[aria-selected="true"] {
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.pref-tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: red;
+}
+
+.pref-panels {
+  overflow-y: auto;
+  padding: 22px 28px 28px;
+}
+
+.pref-panel[hidden] {
+  display: none;
+}
+
+/* ── Groups and cards ──────────────────────────────────── */
+.pref-group {
+  margin-bottom: 26px;
+}
+
+.pref-group[hidden] {
+  display: none;
+}
+
+.pref-group:last-child {
+  margin-bottom: 0;
+}
+
+.pref-group-title {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #777;
+}
+
+.pref-group-desc {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ck-text-muted);
+}
+
+.pref-group-title + .pref-card,
+.pref-group-title + .mode-toggle {
+  margin-top: 10px;
+}
+
+.pref-card {
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius);
+  background: #fff;
+  overflow: hidden;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.pref-row + .pref-row {
+  border-top: 1px solid #f0f0f0;
+}
+
+.pref-row:hover {
+  background: #fafafa;
+}
+
+div.pref-row {
+  cursor: default;
+}
+
+.pref-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: inherit;
+}
+
+label.pref-text {
+  cursor: pointer;
+}
+
+.pref-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ck-text);
+}
+
+.pref-desc {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #777;
+}
+
+.pref-desc code,
+.pref-group-desc code {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.74rem;
+  background: #eee;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* ── Switch (a restyled checkbox) ──────────────────────── */
+.pref-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border-radius: 999px;
+  background: #d4d4d4;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pref-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.pref-switch:checked {
+  background: #000;
+}
+
+.pref-switch:checked::after {
+  transform: translateX(18px);
+}
+
+.pref-switch:hover {
+  background: #bdbdbd;
+}
+
+.pref-switch:checked:hover {
+  background: red;
+}
+
+.pref-switch:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+/* ── Radio rows (radio on the left) ────────────────────── */
+.pref-row--radio input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid #bbb;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.pref-row--radio input[type="radio"]::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: red;
+  transform: scale(0);
+  transition: transform 0.15s ease;
+}
+
+.pref-row--radio input[type="radio"]:checked {
+  border-color: #000;
+}
+
+.pref-row--radio input[type="radio"]:checked::after {
+  transform: scale(1);
+}
+
+.pref-row--radio input[type="radio"]:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+.pref-row--radio:has(input:checked) {
+  background: #fafafa;
+}
+
+/* ── Select and paired value inputs ────────────────────── */
+.pref-select {
+  flex-shrink: 0;
+  min-width: 180px;
+  padding: 8px 10px;
+  font-family: var(--ck-font);
+  font-size: 0.85rem;
+  border: 1px solid #ccc;
+  border-radius: var(--ck-radius-sm);
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+
+.pref-select:hover,
+.pref-select:focus {
+  border-color: #000;
+}
+
+.paired-input {
+  width: 72px;
+  flex-shrink: 0;
+  padding: 7px 8px;
+  font-size: 0.82rem;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  border: 1px solid #ccc;
+  border-radius: var(--ck-radius-sm);
+  text-align: center;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    color 0.2s;
+}
+
+/* style.css right-aligns and gradient-borders every text input; not here */
+.pref-panels input[type="text"].paired-input {
+  text-align: center;
+  padding: 7px 8px;
+  flex-grow: 0;
+}
+
+.paired-input:disabled {
+  background-color: #f4f4f4;
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+.pref-panels input[type="text"].paired-input:not(:disabled):hover,
+.pref-panels input[type="text"].paired-input:not(:disabled):focus {
+  border: 1px solid #000;
+  border-image: none;
+}
+
+/* ── Mode toggle (Video / Audio only) ──────────────────── */
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius);
+  background: #fff;
+  color: #444;
+  font-family: var(--ck-font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+
+.mode-btn i {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.mode-btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mode-btn-text strong {
+  font-size: 0.9rem;
+}
+
+.mode-btn-text small {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.mode-btn:hover {
+  border-color: #999;
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+.mode-btn.active {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.mode-btn.active small {
+  color: #bbb;
+}
+
+/* ── Buttons inside rows ───────────────────────────────── */
+.pref-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pref-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #000;
+  border-radius: var(--ck-radius-sm);
+  background: #000;
+  color: #fff;
+  font-family: var(--ck-font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.pref-btn:hover {
+  background: red;
+  border-color: red;
+}
+
+.pref-btn[hidden] {
+  display: none;
+}
+
+.pref-btn--danger {
+  background: #fff;
+  color: #c0392b;
+  border-color: #e0b4ae;
+}
+
+.pref-btn--danger:hover {
+  background: #fff1f0;
+  border-color: #c0392b;
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+.pref-footer {
+  flex-shrink: 0;
+}
+
+.pref-footer-note {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #888;
+}
+
+/* ── Responsive: categories become a scrolling strip ───── */
+@media (max-width: 720px) {
+  .pref-inner {
+    height: 92vh;
+  }
+
+  .pref-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .pref-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px;
+    border-right: none;
+    border-bottom: 1px solid var(--ck-border);
+  }
+
+  .pref-tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .pref-tab[aria-selected="true"]::before {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+  }
+
+  .pref-panels {
+    padding: 16px;
+  }
+
+  .mode-toggle {
+    grid-template-columns: 1fr;
+  }
+
+  .pref-row {
+    flex-wrap: wrap;
+  }
+
+  .pref-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .pref-footer-note {
+    display: none;
+  }
+}
